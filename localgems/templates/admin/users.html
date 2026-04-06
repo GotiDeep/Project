@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin — Users — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="admin-nav-row">
+        <a href="/admin-panel/" class="btn btn-ghost btn-sm">← Admin Panel</a>
+        <div class="admin-nav-links">
+            <a href="/admin-panel/spotlight/" class="admin-nav-link">Spotlights</a>
+            <a href="/admin-panel/categories/" class="admin-nav-link">Categories</a>
+            <a href="/admin-panel/reports/" class="admin-nav-link">Reports</a>
+            <a href="/admin-panel/users/" class="admin-nav-link active">Users</a>
+        </div>
+    </div>
+
+    <h1 class="page-title mt-4">👥 User Management</h1>
+    <p class="page-sub">{{ users|length }} registered user{{ users|length|pluralize }}</p>
+
+    <div class="bookings-table-wrap mt-6">
+        <table class="bookings-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Contact</th>
+                    <th>Role</th>
+                    <th>Active Mode</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="td-user">
+                            <img src="{{ u.avatar_url }}" alt="{{ u.name }}" class="td-avatar">
+                            <span>{{ u.name }}</span>
+                        </div>
+                    </td>
+                    <td style="font-size:.8rem;color:var(--text-muted)">
+                        {% if u.email %}{{ u.email }}{% endif %}
+                        {% if u.phone %}<br>{{ u.phone }}{% endif %}
+                    </td>
+                    <td><span class="skill-chip">{{ u.role }}</span></td>
+                    <td>
+                        <span class="skill-chip">
+                            {% if u.is_talentor and u.is_client %}Both{% elif u.is_talentor %}Talentor{% else %}Client{% endif %}
+                        </span>
+                    </td>
+                    <td style="font-size:.8rem;color:var(--text-muted)">{{ u.created_at|date:"M j, Y" }}</td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="status-pill status-active">Active</span>
+                        {% else %}
+                        <span class="status-pill status-cancelled">Banned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.is_active and u.role != 'Admin' %}
+                        <form method="POST" action="/admin-panel/users/{{ u.pk }}/ban/"
+                              onsubmit="return confirm('Ban {{ u.name }}? This will disable their account.')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm"
+                                    style="background:#fee2e2;color:#991b1b;border:none">
+                                Ban
+                            </button>
+                        </form>
+                        {% elif not u.is_active %}
+                        <span style="font-size:.75rem;color:var(--text-muted)">Banned</span>
+                        {% else %}
+                        <span style="font-size:.75rem;color:var(--text-muted)">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-muted text-center">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<style>
+.admin-nav-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; }
+.admin-nav-links { display:flex; gap:.5rem; flex-wrap:wrap; }
+.admin-nav-link { padding:.4rem .85rem; border-radius:999px; font-size:.82rem; font-weight:600; color:var(--text-muted); text-decoration:none; border:1px solid var(--border); transition:all .2s; }
+.admin-nav-link:hover, .admin-nav-link.active { background:var(--blue-500,#3b82f6); color:#fff; border-color:var(--blue-500,#3b82f6); }
+</style>
+{% endblock %}

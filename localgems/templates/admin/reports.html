@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin — Reports — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="admin-nav-row">
+        <a href="/admin-panel/" class="btn btn-ghost btn-sm">← Admin Panel</a>
+        <div class="admin-nav-links">
+            <a href="/admin-panel/spotlight/" class="admin-nav-link">Spotlights</a>
+            <a href="/admin-panel/categories/" class="admin-nav-link">Categories</a>
+            <a href="/admin-panel/reports/" class="admin-nav-link active">Reports</a>
+            <a href="/admin-panel/users/" class="admin-nav-link">Users</a>
+        </div>
+    </div>
+
+    <h1 class="page-title mt-4">🚨 User Reports</h1>
+    <p class="page-sub">{{ reports|length }} report{{ reports|length|pluralize }} submitted</p>
+
+    {% if reports %}
+    <div class="bookings-table-wrap mt-6">
+        <table class="bookings-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Reported By</th>
+                    <th>Target</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td style="color:var(--text-muted);font-size:.8rem">#{{ report.pk }}</td>
+                    <td>
+                        <div class="td-user">
+                            <img src="{{ report.reported_by.avatar_url }}"
+                                 alt="{{ report.reported_by.name }}" class="td-avatar">
+                            {{ report.reported_by.name }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if report.reported_user %}
+                        User: {{ report.reported_user.name }}
+                        {% elif report.reported_talent %}
+                        Talent: {{ report.reported_talent.user.name }}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td style="max-width:200px;font-size:.82rem">{{ report.reason|truncatechars:80 }}</td>
+                    <td>
+                        <span class="status-pill status-{{ report.status|lower }}">{{ report.status }}</span>
+                    </td>
+                    <td style="font-size:.8rem;color:var(--text-muted)">{{ report.created_at|date:"M j, Y" }}</td>
+                    <td>
+                        {% if report.status == 'Pending' %}
+                        <form method="POST" action="/admin-panel/reports/{{ report.pk }}/resolve/"
+                              class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="resolve">
+                            <button type="submit" class="btn btn-sm"
+                                    style="background:#dcfce7;color:#166534;border:none">Resolve</button>
+                        </form>
+                        <form method="POST" action="/admin-panel/reports/{{ report.pk }}/resolve/"
+                              class="inline-form" style="margin-top:.25rem">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="dismiss">
+                            <button type="submit" class="btn btn-sm"
+                                    style="background:#f3f4f6;color:var(--text-muted);border:none">Dismiss</button>
+                        </form>
+                        {% else %}
+                        <span style="font-size:.75rem;color:var(--text-muted)">{{ report.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="empty-state mt-8">
+        <div class="empty-icon">✅</div>
+        <h3>No reports yet</h3>
+        <p>User reports will appear here when submitted.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+.admin-nav-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; }
+.admin-nav-links { display:flex; gap:.5rem; flex-wrap:wrap; }
+.admin-nav-link { padding:.4rem .85rem; border-radius:999px; font-size:.82rem; font-weight:600; color:var(--text-muted); text-decoration:none; border:1px solid var(--border); transition:all .2s; }
+.admin-nav-link:hover, .admin-nav-link.active { background:var(--blue-500,#3b82f6); color:#fff; border-color:var(--blue-500,#3b82f6); }
+.inline-form { display:inline-block; }
+</style>
+{% endblock %}

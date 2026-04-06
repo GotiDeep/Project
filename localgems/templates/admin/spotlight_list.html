@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Spotlight Requests — Admin{% endblock %}
+{% block content %}
+<div class="page-container">
+    <div class="section-row">
+        <h1 class="page-title">⭐ Spotlight Requests</h1>
+        <a href="/admin-panel/" class="btn btn-ghost btn-sm">← Back</a>
+    </div>
+
+    <div class="bookings-table-wrap mt-8">
+        <table class="bookings-table">
+            <thead>
+                <tr>
+                    <th>Talentor</th>
+                    <th>City</th>
+                    <th>Skills</th>
+                    <th>Requested</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests %}
+                <tr>
+                    <td>
+                        <div class="td-user">
+                            <img src="{{ req.talent.user.avatar_url }}" class="td-avatar"
+                                 alt="{{ req.talent.user.name }}">
+                            {{ req.talent.user.name }}
+                        </div>
+                    </td>
+                    <td>{{ req.talent.user.city|default:"—" }}</td>
+                    <td>
+                        {% for skill in req.talent.skills.all|slice:":2" %}
+                        <span class="skill-chip">{{ skill.category.category_name }}</span>
+                        {% endfor %}
+                    </td>
+                    <td style="font-size:0.8rem;color:var(--text-muted)">
+                        {{ req.created_at|date:"M j, Y" }}
+                    </td>
+                    <td>
+                        <span class="status-pill status-{{ req.status|lower|slugify }}">
+                            {{ req.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if req.status == 'Pending' %}
+                        <form method="POST" action="/admin-panel/spotlight/{{ req.pk }}/approve/"
+                              style="display:inline">
+                            {% csrf_token %}
+                            <button class="btn btn-primary btn-sm">Approve</button>
+                        </form>
+                        <button class="btn btn-ghost btn-sm"
+                                onclick="showRejectForm({{ req.pk }})">Reject</button>
+                        {% else %}
+                        <span class="text-muted" style="font-size:0.8rem">
+                            {{ req.reviewed_at|date:"M j" }}
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <!-- inline reject form (hidden by default) -->
+                <tr id="reject-{{ req.pk }}" style="display:none">
+                    <td colspan="6">
+                        <form method="POST" action="/admin-panel/spotlight/{{ req.pk }}/reject/"
+                              style="display:flex;gap:10px;align-items:flex-end;padding:12px 0">
+                            {% csrf_token %}
+                            <div class="form-group" style="flex:1">
+                                <label>Rejection Note</label>
+                                <input type="text" name="admin_note"
+                                       placeholder="Reason for rejection (optional)">
+                            </div>
+                            <button class="btn btn-outline btn-sm">Send Rejection</button>
+                            <button type="button" class="btn btn-ghost btn-sm"
+                                    onclick="document.getElementById('reject-{{ req.pk }}').style.display='none'">
+                                Cancel
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted text-center" style="padding:32px">
+                    No spotlight requests yet.
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function showRejectForm(pk) {
+    document.getElementById('reject-' + pk).style.display = 'table-row';
+}
+</script>
+{% endblock %}

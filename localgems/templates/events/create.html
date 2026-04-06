@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Post an Event — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width:680px;margin:0 auto">
+
+    <div class="page-header-row">
+        <a href="/events/" class="btn btn-ghost btn-sm">← Back to Events</a>
+    </div>
+
+    <div class="form-card mt-4">
+        <div class="form-card-header">
+            <h1 class="page-title">📅 Post an Event Request</h1>
+            <p class="page-sub">Tell talentors what you're looking for and get proposals.</p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="/events/create/" class="auth-form mt-4">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label">Event Title *</label>
+                <input type="text" name="title" class="form-input"
+                       placeholder="e.g. Live band for wedding reception"
+                       required maxlength="200">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-input" rows="4"
+                          placeholder="Describe what you need, style, audience size, any special requirements…"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Event Date *</label>
+                    <input type="datetime-local" name="event_date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" name="location" class="form-input"
+                           placeholder="City or venue" maxlength="255">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Budget Min (₹)</label>
+                    <input type="number" name="budget_min" class="form-input"
+                           placeholder="0" min="0" step="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Budget Max (₹)</label>
+                    <input type="number" name="budget_max" class="form-input"
+                           placeholder="0" min="0" step="100">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-input">
+                        <option value="">— Any category —</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.pk }}">{{ cat.category_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Expertise Required</label>
+                    <select name="expertise_required" class="form-input">
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                        <option value="Expert">Expert</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full mt-4">Post Event Request</button>
+        </form>
+    </div>
+
+</div>
+
+<style>
+.form-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+}
+.form-card-header { margin-bottom: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.form-label { font-size: .85rem; font-weight: 600; color: var(--text-muted); }
+.form-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+.form-row .form-group { min-width: 200px; }
+.form-input { width: 100%; padding: .65rem 1rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: .9rem; transition: border-color .2s; }
+.form-input:focus { outline: none; border-color: var(--blue-500, #3b82f6); }
+.w-full { width: 100%; }
+.alert { padding: .75rem 1rem; border-radius: 10px; margin-bottom: .5rem; font-size: .875rem; }
+.alert-error { background: #fee2e2; color: #991b1b; }
+.page-header-row { margin-bottom: .5rem; }
+</style>
+{% endblock %}

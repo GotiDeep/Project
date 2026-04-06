@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ talent.user.name }} — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="talent-detail-grid">
+
+        <!-- ── LEFT: Profile Card ──────────────────────────────────────────── -->
+        <aside class="profile-sidebar">
+            <div class="profile-card">
+
+                {% if is_spotlight %}
+                <div class="spotlight-banner">⭐ This Week's Spotlight</div>
+                {% endif %}
+
+                <img src="{{ talent.user.avatar_url }}"
+                     alt="{{ talent.user.name }}"
+                     class="profile-avatar">
+
+                <h1 class="profile-name">{{ talent.user.name }}</h1>
+                <p class="profile-city">📍 {{ talent.user.city }}, {{ talent.user.state }}</p>
+
+                <div class="profile-rating-row">
+                    <span class="stars-lg">★★★★★</span>
+                    <span class="rating-big">{{ talent.avg_rating|floatformat:1 }}</span>
+                    <span class="text-muted">({{ talent.total_bookings }} bookings)</span>
+                </div>
+
+                <div class="profile-rate">
+                    <span class="rate-amount">₹{{ talent.hourly_rate }}</span>
+                    <span class="rate-label">per hour</span>
+                </div>
+
+                <div class="availability-badge {% if talent.is_available %}avail-yes{% else %}avail-no{% endif %}">
+                    {% if talent.is_available %}✓ Available to Book{% else %}✗ Not Available{% endif %}
+                </div>
+
+                {% if talent.availability %}
+                <p class="avail-info">🕐 {{ talent.availability }}</p>
+                {% endif %}
+
+                {% if user.is_authenticated and user != talent.user %}
+                <a href="/bookings/new/{{ talent.pk }}/" class="btn btn-primary btn-full">
+                    Book Now
+                </a>
+                <a href="/messages/chat/{{ talent.user.pk }}/" class="btn btn-outline btn-full mt-4">
+                    Send Message
+                </a>
+
+                <form method="POST" action="/talent/save/{{ talent.pk }}/" class="mt-4">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-full">
+                        {% if is_saved %}♥ Saved{% else %}♡ Save Talent{% endif %}
+                    </button>
+                </form>
+
+                <!-- Report -->
+                <button class="btn btn-ghost btn-sm report-btn mt-4"
+                        onclick="document.getElementById('reportModal').classList.add('open')">
+                    🚩 Report Profile
+                </button>
+                {% endif %}
+
+            </div>
+        </aside>
+
+        <!-- ── RIGHT: Content ─────────────────────────────────────────────── -->
+        <div class="profile-content">
+
+            <!-- Bio -->
+            {% if talent.bio %}
+            <section class="profile-section">
+                <h2 class="section-heading">About</h2>
+                <p class="profile-bio">{{ talent.bio }}</p>
+            </section>
+            {% endif %}
+
+            <!-- Skills -->
+            {% if talent.skills.exists %}
+            <section class="profile-section">
+                <h2 class="section-heading">Skills</h2>
+                <div class="skills-list">
+                    {% for skill in talent.skills.all %}
+                    <div class="skill-row">
+                        <span class="skill-name">{{ skill.category.category_name }}</span>
+                        <span class="expertise-badge expertise-{{ skill.expertise_level|lower }}">
+                            {{ skill.expertise_level }}
+                        </span>
+                        {% if skill.description %}
+                        <span class="skill-desc">{{ skill.description }}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Experience -->
+            {% if talent.experience_years %}
+            <section class="profile-section">
+                <h2 class="section-heading">Experience</h2>
+                <p class="exp-years">{{ talent.experience_years }} year{{ talent.experience_years|pluralize }} of experience</p>
+                {% if talent.experience_details %}
+                <p class="exp-details">{{ talent.experience_details }}</p>
+                {% endif %}
+            </section>
+            {% endif %}
+
+            <!-- Portfolio -->
+            {% if portfolio %}
+            <section class="profile-section">
+                <h2 class="section-heading">Portfolio</h2>
+                <div class="portfolio-grid">
+                    {% for item in portfolio %}
+                    <div class="portfolio-item">
+                        {% if item.media_type == 'Image' %}
+                        <img src="{{ item.media_url }}" alt="{{ item.title }}" class="portfolio-img">
+                        {% elif item.media_type == 'Video' %}
+                        <video src="{{ item.media_url }}" controls class="portfolio-video"
+                               poster="{{ item.thumbnail_url }}"></video>
+                        {% elif item.media_type == 'Audio' %}
+                        <div class="portfolio-audio-card">
+                            <span class="audio-icon">🎵</span>
+                            <span>{{ item.title }}</span>
+                            <audio src="{{ item.media_url }}" controls></audio>
+                        </div>
+                        {% endif %}
+                        {% if item.title %}
+                        <p class="portfolio-caption">{{ item.title }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Reviews -->
+            <section class="profile-section">
+                <h2 class="section-heading">Reviews</h2>
+                {% if reviews %}
+                <div class="reviews-list">
+                    {% for review in reviews %}
+                    <div class="review-card">
+                        <div class="review-header">
+                            <img src="{{ review.user.avatar_url }}" alt="{{ review.user.name }}"
+                                 class="review-avatar">
+                            <div>
+                                <div class="review-author">{{ review.user.name }}</div>
+                                <div class="review-meta">
+                                    <span class="stars">{{ review.rating|floatformat:0 }}★</span>
+                                    <span class="text-muted">{{ review.created_at|date:"M j, Y" }}</span>
+                                    {% if review.is_verified %}
+                                    <span class="verified-badge">✓ Verified</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% if review.review_text %}
+                        <p class="review-body">{{ review.review_text }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No reviews yet. Be the first to book and review!</p>
+                {% endif %}
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<!-- ── REPORT MODAL ─────────────────────────────────────────────────────────── -->
+{% if user.is_authenticated and user != talent.user %}
+<div class="modal-backdrop" id="reportModal">
+    <div class="modal-card">
+        <h3 class="modal-title">Report Profile</h3>
+        <form method="POST" action="/reports/submit/">
+            {% csrf_token %}
+            <input type="hidden" name="reported_talent_id" value="{{ talent.pk }}">
+            <div class="form-group mt-4">
+                <label>Reason</label>
+                <select name="reason" class="filter-select" style="width:100%">
+                    <option value="Fake Profile">Fake Profile</option>
+                    <option value="Inappropriate Content">Inappropriate Content</option>
+                    <option value="Spam">Spam</option>
+                    <option value="Harassment">Harassment</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group mt-4">
+                <label>Details (optional)</label>
+                <textarea name="description" rows="3"
+                          style="width:100%;padding:10px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg-elevated);color:var(--text-primary);font-family:var(--font-body);resize:vertical;"
+                          placeholder="Describe the issue…"></textarea>
+            </div>
+            <div class="modal-actions mt-4">
+                <button type="button" class="btn btn-ghost"
+                        onclick="document.getElementById('reportModal').classList.remove('open')">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">Submit Report</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

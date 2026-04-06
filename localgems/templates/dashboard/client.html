@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Client Dashboard — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="dashboard-welcome">
+        <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="dash-avatar">
+        <div>
+            <h1 class="page-title">Hey, {{ user.name }} 👋</h1>
+            <p class="page-sub">You're in <strong>Client mode</strong>. Browse talent and manage your bookings.</p>
+        </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions mt-8">
+        <h2 class="section-heading">Quick Actions</h2>
+        <div class="actions-row">
+            <a href="/talent/" class="action-card">
+                <span class="action-icon">🔍</span>
+                <span>Find Talent</span>
+            </a>
+            <a href="/events/create/" class="action-card">
+                <span class="action-icon">📋</span>
+                <span>Post an Event</span>
+            </a>
+            <a href="/messages/" class="action-card">
+                <span class="action-icon">💬</span>
+                <span>Messages</span>
+            </a>
+            <a href="/talent/saved/" class="action-card">
+                <span class="action-icon">♥</span>
+                <span>Saved Talent</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent bookings -->
+    <section class="mt-8">
+        <div class="section-row">
+            <h2 class="section-heading">My Bookings</h2>
+            <a href="/bookings/" class="btn btn-ghost btn-sm">View All →</a>
+        </div>
+
+        {% if recent_bookings %}
+        <div class="bookings-table-wrap">
+            <table class="bookings-table">
+                <thead>
+                    <tr>
+                        <th>Talentor</th>
+                        <th>Skill</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in recent_bookings %}
+                    <tr>
+                        <td>
+                            <div class="td-user">
+                                <img src="{{ booking.talent.user.avatar_url }}"
+                                     alt="{{ booking.talent.user.name }}"
+                                     class="td-avatar">
+                                {{ booking.talent.user.name }}
+                            </div>
+                        </td>
+                        <td>{{ booking.skill.category.category_name|default:"—" }}</td>
+                        <td>{{ booking.event_date|date:"M j, Y" }}</td>
+                        <td>₹{{ booking.total_amount }}</td>
+                        <td>
+                            <span class="status-pill status-{{ booking.status|lower }}">
+                                {{ booking.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/bookings/{{ booking.pk }}/" class="btn btn-ghost btn-sm">View</a>
+                            {% if booking.can_review %}
+                            <a href="/bookings/{{ booking.pk }}/review/" class="btn btn-primary btn-sm">Review</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🎭</div>
+            <h3>No bookings yet</h3>
+            <p>Browse local talent and make your first booking!</p>
+            <a href="/talent/" class="btn btn-primary mt-4">Find Talent</a>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

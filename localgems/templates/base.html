@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LocalGems — Discover Local Talent{% endblock %}</title>
+
+    <!-- Google Fonts: Sora (headings) + DM Sans (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/extra.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── GEM LOADER (shown on every page transition) ─────────────────────── -->
+<div id="page-loader" class="loader-overlay">
+    <div class="loader-gems">
+        <span class="gem gem-1">💎</span>
+        <span class="gem gem-2">💎</span>
+        <span class="gem gem-3">💎</span>
+        <span class="gem gem-4">💎</span>
+        <span class="gem gem-5">💎</span>
+    </div>
+    <p class="loader-text">LocalGems</p>
+</div>
+
+<!-- ── NAVBAR ──────────────────────────────────────────────────────────── -->
+<nav class="navbar">
+    <div class="nav-container">
+
+        <a href="/" class="nav-logo">
+            <span class="logo-gem">💎</span>
+            <span class="logo-text">Local<strong>Gems</strong></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/talent/" class="nav-link">Explore</a>
+            <a href="/events/"  class="nav-link">Events</a>
+            {% if user.is_authenticated %}
+                <a href="/messages/"     class="nav-link">Messages</a>
+                <a href="/notifications/" class="nav-link nav-notif">
+                    Alerts
+                    {% if unread_notif_count %}
+                        <span class="notif-badge">{{ unread_notif_count }}</span>
+                    {% endif %}
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="nav-actions">
+            {% if user.is_authenticated %}
+
+                <!-- Role switch toggle -->
+                {% if user.is_talentor and user.is_client %}
+                <div class="role-toggle" title="Switch role">
+                    <span class="role-label {% if user.active_role == 'Client' %}active{% endif %}">Client</span>
+                    <button class="toggle-btn {% if user.active_role == 'Talentor' %}is-talentor{% endif %}"
+                            id="roleToggleBtn"
+                            data-current="{{ user.active_role }}">
+                        <span class="toggle-knob"></span>
+                    </button>
+                    <span class="role-label {% if user.active_role == 'Talentor' %}active{% endif %}">Talentor</span>
+                </div>
+                {% elif not user.is_talentor %}
+                <button class="btn btn-outline btn-sm" id="becomeTalentorBtn">
+                    Become a Talentor
+                </button>
+                {% endif %}
+
+                <!-- Avatar + dropdown -->
+                <div class="avatar-menu">
+                    <button class="avatar-btn" id="avatarMenuBtn">
+                        <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="nav-avatar">
+                        <span class="nav-username">{{ user.name|truncatechars:12 }}</span>
+                    </button>
+                    <div class="avatar-dropdown" id="avatarDropdown">
+                        <a href="/dashboard/" class="dropdown-item">Dashboard</a>
+                        <a href="/dashboard/profile/" class="dropdown-item">Profile</a>
+                        <a href="/bookings/" class="dropdown-item">Bookings</a>
+                        {% if user.role == 'Admin' %}
+                        <a href="/admin-panel/" class="dropdown-item dropdown-admin">Admin Panel</a>
+                        {% endif %}
+                        <hr class="dropdown-divider">
+                        <a href="/logout/" class="dropdown-item dropdown-logout">Sign Out</a>
+                    </div>
+                </div>
+
+            {% else %}
+                <button class="btn btn-ghost" onclick="showAuthCard('login')">Sign In</button>
+                <button class="btn btn-primary" onclick="showAuthCard('register')">Join Free</button>
+            {% endif %}
+
+            <!-- Dark/Light mode toggle -->
+            <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+                <span class="theme-icon-light">☀️</span>
+                <span class="theme-icon-dark">🌙</span>
+            </button>
+        </div>
+
+        <button class="nav-hamburger" id="hamburger">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- ── ROLE SWITCH CONFIRMATION MODAL ──────────────────────────────────── -->
+{% if user.is_authenticated %}
+<div class="modal-backdrop" id="roleSwitchModal">
+    <div class="modal-card">
+        <div class="modal-icon">🔄</div>
+        <h3 class="modal-title" id="roleSwitchTitle">Switch Role?</h3>
+        <p class="modal-body" id="roleSwitchBody">Are you sure you want to switch roles?</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeRoleModal()">Cancel</button>
+            <button class="btn btn-primary" id="confirmSwitchBtn">Yes, Switch</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ── DJANGO MESSAGES ──────────────────────────────────────────────────── -->
+{% if messages %}
+<div class="toast-container">
+    {% for message in messages %}
+    <div class="toast toast-{{ message.tags }}" role="alert">
+        <span>{{ message }}</span>
+        <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ── MAIN CONTENT ─────────────────────────────────────────────────────── -->
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ── FOOTER ──────────────────────────────────────────────────────────── -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <span class="logo-gem">💎</span>
+            <span class="logo-text">Local<strong>Gems</strong></span>
+            <p>Discover local talent for any skill.</p>
+        </div>
+        <div class="footer-links">
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <a href="/talent/">Browse Talent</a>
+                <a href="/events/">Events</a>
+                <a href="/?auth=register">Become a Talentor</a>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <a href="#">Help Center</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 LocalGems. Built for local talent, by local talent.</p>
+    </div>
+</footer>
+
+{% load static %}
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LocalGems — Discover Local Talent for Any Skill{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ────────────────────────────────────────────────────────────── -->
+<section class="hero">
+    <div class="hero-bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge">✨ India's Local Talent Marketplace</div>
+        <h1 class="hero-title">
+            Find the Perfect<br>
+            <span class="gradient-text">Local Talent</span><br>
+            Near You
+        </h1>
+        <p class="hero-subtitle">
+            Singers, dancers, painters, coaches and more —
+            all in your city, ready to perform.
+        </p>
+        <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" onclick="showAuthCard('register')">
+                Get Started Free
+            </button>
+            <a href="/talent/" class="btn btn-outline btn-lg">Browse Talent →</a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-num">2,400+</span><span class="stat-label">Talentors</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num">180+</span><span class="stat-label">Cities</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num">12k+</span><span class="stat-label">Bookings</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- ── SPOTLIGHT SECTION ────────────────────────────────────────────────── -->
+{% if spotlights %}
+<section class="spotlight-section">
+    <div class="section-header">
+        <div class="section-badge">⭐ This Week's Spotlight</div>
+        <h2 class="section-title">Featured Talentors</h2>
+        <p class="section-sub">Handpicked local talent, verified and ready to book</p>
+    </div>
+
+    <div class="spotlight-carousel" id="spotlightCarousel">
+        <div class="spotlight-track" id="spotlightTrack">
+            {% for promo in spotlights %}
+            <div class="spotlight-card">
+                <div class="spotlight-glow"></div>
+                <div class="spotlight-badge">⭐ Spotlight</div>
+                <img src="{{ promo.talent.user.avatar_url }}" alt="{{ promo.talent.user.name }}" class="spotlight-avatar">
+                <h3 class="spotlight-name">{{ promo.talent.user.name }}</h3>
+                <p class="spotlight-city">📍 {{ promo.talent.user.city }}</p>
+                <div class="spotlight-skills">
+                    {% for skill in promo.talent.skills.all|slice:":3" %}
+                    <span class="skill-chip">{{ skill.category.category_name }}</span>
+                    {% endfor %}
+                </div>
+                <div class="spotlight-rating">
+                    <span class="stars">★★★★★</span>
+                    <span class="rating-num">{{ promo.talent.avg_rating|floatformat:1 }}</span>
+                </div>
+                <a href="/talent/{{ promo.talent.pk }}/" class="btn btn-primary btn-sm spotlight-btn">
+                    View Profile
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="carousel-dots" id="carouselDots">
+            {% for promo in spotlights %}
+            <button class="carousel-dot {% if forloop.first %}active{% endif %}"
+                    data-index="{{ forloop.counter0 }}"></button>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ── CATEGORIES ──────────────────────────────────────────────────────── -->
+<section class="categories-section">
+    <div class="section-header">
+        <div class="section-badge">🎯 Browse by Category</div>
+        <h2 class="section-title">What Are You Looking For?</h2>
+    </div>
+    <div class="categories-grid">
+        {% for cat in categories %}
+        <a href="/talent/?category={{ cat.pk }}" class="category-card">
+            <div class="cat-icon">{{ cat.icon_url|default:"🎭" }}</div>
+            <span class="cat-name">{{ cat.category_name }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ── HOW IT WORKS ─────────────────────────────────────────────────────── -->
+<section class="how-section">
+    <div class="section-header">
+        <div class="section-badge">📋 Simple Process</div>
+        <h2 class="section-title">How LocalGems Works</h2>
+    </div>
+    <div class="steps-grid">
+        <div class="step-card">
+            <div class="step-num">01</div>
+            <div class="step-icon">🔍</div>
+            <h3>Search Talent</h3>
+            <p>Browse by skill, location, budget and ratings to find your perfect match.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">02</div>
+            <div class="step-icon">💬</div>
+            <h3>Connect & Chat</h3>
+            <p>Message the talent directly, negotiate terms and confirm the details.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">03</div>
+            <div class="step-icon">📅</div>
+            <h3>Book & Pay</h3>
+            <p>Confirm your booking and pay securely through the platform.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">04</div>
+            <div class="step-icon">⭐</div>
+            <h3>Review</h3>
+            <p>After the event, leave a verified review to help the community.</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     AUTH CARDS — Login / Register / Forgot Password / Reset Password
+     All on the homepage as animated card overlays. No separate pages.
+══════════════════════════════════════════════════════════════════════════ -->
+<div class="auth-overlay" id="authOverlay" onclick="closeAuthOverlay(event)">
+    <div class="auth-cards-wrapper">
+
+        <!-- ── LOGIN CARD ── -->
+        <div class="auth-card" id="card-login">
+            <button class="auth-close" onclick="closeAuth()">×</button>
+            <div class="auth-header">
+                <span class="auth-logo">💎</span>
+                <h2>Welcome Back</h2>
+                <p>Sign in to your LocalGems account</p>
+            </div>
+            <form method="POST" action="/login/" class="auth-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Email or Phone</label>
+                    <input type="text" name="username" placeholder="you@email.com or 9876543210" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-eye-wrap">
+                        <input type="password" name="password" id="loginPw" placeholder="Your password" required>
+                        <button type="button" class="eye-btn" onclick="togglePw('loginPw')">👁</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            </form>
+            <div class="auth-footer">
+                <button class="link-btn" onclick="showAuthCard('forgot')">Forgot password?</button>
+                <span>·</span>
+                <button class="link-btn" onclick="showAuthCard('register')">Create account</button>
+            </div>
+        </div>
+
+        <!-- ── REGISTER CARD ── -->
+        <div class="auth-card hidden" id="card-register">
+            <button class="auth-close" onclick="closeAuth()">×</button>
+            <div class="auth-header">
+                <span class="auth-logo">💎</span>
+                <h2>Join LocalGems</h2>
+                <p>Discover or showcase local talent</p>
+            </div>
+            <form method="POST" action="/register/" class="auth-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" placeholder="Your full name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="you@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone" placeholder="9876543210">
+                    </div>
+                </div>
+                <p class="form-hint">Provide at least one — email or phone.</p>
+
+                <!-- Avatar picker -->
+                <div class="form-group">
+                    <label>Choose Your Avatar</label>
+                    <div class="avatar-picker">
+                        {% for i in "123456" %}
+                        <label class="avatar-option">
+                            <input type="radio" name="avatar_id" value="{{ i }}"
+                                   {% if forloop.first %}checked{% endif %}>
+                            <img src="{% static 'images/avatars/avatar_'|add:i|add:'.svg' %}"
+                                 alt="Avatar {{ i }}" class="avatar-pick-img">
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" placeholder="Min 8 characters" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" name="confirm_password" placeholder="Repeat password" required>
+                    </div>
+                </div>
+
+                <label class="checkbox-label">
+                    <input type="checkbox" name="register_as_talent">
+                    <span>I want to register as a Talentor too</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+            </form>
+            <div class="auth-footer">
+                Already have an account?
+                <button class="link-btn" onclick="showAuthCard('login')">Sign in</button>
+            </div>
+        </div>
+
+        <!-- ── FORGOT PASSWORD CARD ── -->
+        <div class="auth-card hidden" id="card-forgot">
+            <button class="auth-close" onclick="closeAuth()">×</button>
+            <div class="auth-header">
+                <span class="auth-logo">🔑</span>
+                <h2>Reset Password</h2>
+                <p>We'll send a reset code to your email or phone</p>
+            </div>
+            <form method="POST" action="/forgot-password/" class="auth-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Email or Phone</label>
+                    <input type="text" name="contact" placeholder="Registered email or phone" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Send Reset Code</button>
+            </form>
+            <div class="auth-footer">
+                <button class="link-btn" onclick="showAuthCard('login')">Back to Sign In</button>
+            </div>
+        </div>
+
+        <!-- ── RESET PASSWORD CARD ── -->
+        <div class="auth-card hidden" id="card-reset">
+            <button class="auth-close" onclick="closeAuth()">×</button>
+            <div class="auth-header">
+                <span class="auth-logo">🔒</span>
+                <h2>New Password</h2>
+                <p>Enter the code we sent and choose a new password</p>
+            </div>
+            <form method="POST" action="/reset-password/" class="auth-form">
+                {% csrf_token %}
+                <input type="hidden" name="contact" id="resetContact">
+                <div class="form-group">
+                    <label>Reset Code</label>
+                    <input type="text" name="otp_code" placeholder="6-digit code" maxlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" name="new_password" placeholder="Min 8 characters" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" name="confirm_password" placeholder="Repeat new password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Reset Password</button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// open the right card from URL param on page load
+const urlParams = new URLSearchParams(window.location.search);
+const authParam = urlParams.get('auth');
+const contactParam = urlParams.get('contact');
+
+if (authParam) {
+    showAuthCard(authParam);
+    if (authParam === 'reset' && contactParam) {
+        document.getElementById('resetContact').value = contactParam;
+    }
+}
+</script>
+{% endblock %}

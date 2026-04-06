@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Talentor Dashboard — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="dashboard-welcome">
+        <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="dash-avatar">
+        <div>
+            <h1 class="page-title">Hey, {{ user.name }} 👋</h1>
+            <p class="page-sub">You're in <strong>Talentor mode</strong>. Manage your profile and bookings below.</p>
+        </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="dashboard-grid mt-8">
+        <div class="dashboard-card">
+            <div class="card-stat-num">{{ profile.total_bookings }}</div>
+            <div class="card-stat-label">Total Bookings</div>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-stat-num">{{ profile.avg_rating|floatformat:1 }} ★</div>
+            <div class="card-stat-label">Average Rating</div>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-stat-num">₹{{ profile.hourly_rate }}</div>
+            <div class="card-stat-label">Your Hourly Rate</div>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-stat-num">
+                {% if profile.is_available %}
+                <span style="color:#22c55e">●</span> Active
+                {% else %}
+                <span style="color:#ef4444">●</span> Paused
+                {% endif %}
+            </div>
+            <div class="card-stat-label">Booking Status</div>
+        </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions mt-8">
+        <h2 class="section-heading">Quick Actions</h2>
+        <div class="actions-row">
+            <a href="/dashboard/profile/edit/" class="action-card">
+                <span class="action-icon">✏️</span>
+                <span>Edit Profile</span>
+            </a>
+            <a href="/dashboard/portfolio/" class="action-card">
+                <span class="action-icon">🖼️</span>
+                <span>Portfolio</span>
+            </a>
+            <a href="/events/" class="action-card">
+                <span class="action-icon">📅</span>
+                <span>Browse Events</span>
+            </a>
+            <a href="/spotlight/request/" class="action-card {% if spotlight_req and spotlight_req.status == 'Active' %}action-active{% endif %}">
+                <span class="action-icon">⭐</span>
+                <span>Get Spotlight</span>
+                {% if spotlight_req %}
+                <span class="action-badge">{{ spotlight_req.status }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+
+    <!-- Spotlight status block -->
+    {% if spotlight_req %}
+    <div class="spotlight-status-card mt-8">
+        <h3>⭐ Spotlight Status</h3>
+        <div class="spot-status-row">
+            <span class="spot-label">Status:</span>
+            <span class="spot-value status-{{ spotlight_req.status|lower|slugify }}">
+                {{ spotlight_req.status }}
+            </span>
+        </div>
+        {% if spotlight_req.status == 'Approved' %}
+        <div class="spot-info-box">
+            <p>🎉 Your profile has been approved for Spotlight!</p>
+            <p>Please complete your payment of <strong>₹2,000</strong> to secure your slot.</p>
+            <p><em>Only 6 spotlight slots are available per week.</em></p>
+            <a href="/spotlight/pay/{{ spotlight_req.pk }}/" class="btn btn-primary mt-4">
+                Pay ₹2,000 Now
+            </a>
+        </div>
+        {% elif spotlight_req.status == 'Pending' %}
+        <p class="text-muted">Your spotlight request is under admin review. We'll notify you by email.</p>
+        {% elif spotlight_req.status == 'Active' %}
+        <p style="color:#22c55e">✓ Your profile is live in the Spotlight section this week!</p>
+        {% elif spotlight_req.status == 'Rejected' %}
+        <p class="text-muted">{{ spotlight_req.admin_note|default:"Your request was not approved this time." }}</p>
+        <a href="/spotlight/request/" class="btn btn-outline btn-sm mt-4">Request Again</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="spotlight-promo-card mt-8">
+        <div class="spot-promo-left">
+            <h3>✨ Get Featured in Spotlight</h3>
+            <p>Appear on the homepage in front of thousands of clients. Only 6 slots per week.</p>
+            <ul class="spot-benefits">
+                <li>Homepage placement</li>
+                <li>Verified badge on profile</li>
+                <li>Priority in search results</li>
+            </ul>
+            <a href="/spotlight/request/" class="btn btn-primary mt-4">
+                Request Spotlight — ₹2,000/week
+            </a>
+        </div>
+        <div class="spot-promo-right">⭐</div>
+    </div>
+    {% endif %}
+
+    <!-- Recent bookings -->
+    <section class="mt-8">
+        <div class="section-row">
+            <h2 class="section-heading">Recent Bookings</h2>
+            <a href="/bookings/" class="btn btn-ghost btn-sm">View All →</a>
+        </div>
+        {% if recent_bookings %}
+        <div class="bookings-table-wrap">
+            <table class="bookings-table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Date</th>
+                        <th>Duration</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in recent_bookings %}
+                    <tr>
+                        <td>
+                            <div class="td-user">
+                                <img src="{{ booking.user.avatar_url }}" alt="{{ booking.user.name }}" class="td-avatar">
+                                {{ booking.user.name }}
+                            </div>
+                        </td>
+                        <td>{{ booking.event_date|date:"M j, Y" }}</td>
+                        <td>{{ booking.duration_hours }} hr</td>
+                        <td>₹{{ booking.total_amount }}</td>
+                        <td>
+                            <span class="status-pill status-{{ booking.status|lower }}">
+                                {{ booking.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/bookings/{{ booking.pk }}/" class="btn btn-ghost btn-sm">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No bookings yet. Keep your profile updated to attract clients!</p>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

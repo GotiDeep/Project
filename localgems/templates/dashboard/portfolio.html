@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Portfolio — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="dash-top-row">
+        <div>
+            <a href="/dashboard/" class="btn btn-ghost btn-sm">← Dashboard</a>
+            <h1 class="page-title mt-2">🖼️ My Portfolio</h1>
+            <p class="page-sub">Showcase your best work to attract more clients.</p>
+        </div>
+    </div>
+
+    <!-- Add new item form -->
+    <div class="form-card mt-6">
+        <h2 class="section-heading">Add New Item</h2>
+        <form method="POST" action="/dashboard/portfolio/" class="mt-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+
+            <div class="form-row">
+                <div class="form-group" style="flex:2">
+                    <label class="form-label">Media URL *</label>
+                    <input type="url" name="media_url" class="form-input"
+                           placeholder="https://… (image, video, or audio link)" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <select name="media_type" class="form-input">
+                        <option value="Image">🖼️ Image</option>
+                        <option value="Video">🎬 Video</option>
+                        <option value="Audio">🎵 Audio</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Title</label>
+                    <input type="text" name="title" class="form-input" placeholder="Short title" maxlength="150">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Thumbnail URL (optional)</label>
+                    <input type="url" name="thumbnail_url" class="form-input" placeholder="https://…">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-input" rows="2"
+                          placeholder="Briefly describe this piece of work…"></textarea>
+            </div>
+
+            <div class="form-group" style="flex-direction:row;align-items:center;gap:.75rem">
+                <input type="checkbox" name="is_featured" id="is_featured"
+                       style="width:18px;height:18px;cursor:pointer">
+                <label for="is_featured" class="form-label" style="margin:0;cursor:pointer">
+                    Feature this item (appears first)
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-4">Add to Portfolio</button>
+        </form>
+    </div>
+
+    <!-- Existing items grid -->
+    <section class="mt-8">
+        <h2 class="section-heading">Your Items ({{ items|length }})</h2>
+
+        {% if items %}
+        <div class="portfolio-grid mt-4">
+            {% for item in items %}
+            <div class="portfolio-item {% if item.is_featured %}portfolio-featured{% endif %}">
+                {% if item.is_featured %}
+                <span class="featured-badge">⭐ Featured</span>
+                {% endif %}
+
+                <div class="portfolio-media">
+                    {% if item.media_type == 'Image' %}
+                        {% if item.thumbnail_url %}
+                        <img src="{{ item.thumbnail_url }}" alt="{{ item.title }}" class="portfolio-thumb">
+                        {% elif item.media_url %}
+                        <img src="{{ item.media_url }}" alt="{{ item.title }}" class="portfolio-thumb">
+                        {% else %}
+                        <div class="portfolio-placeholder">🖼️</div>
+                        {% endif %}
+                    {% elif item.media_type == 'Video' %}
+                    <div class="portfolio-placeholder">🎬</div>
+                    {% else %}
+                    <div class="portfolio-placeholder">🎵</div>
+                    {% endif %}
+                </div>
+
+                <div class="portfolio-info">
+                    <div class="portfolio-type-badge">{{ item.media_type }}</div>
+                    {% if item.title %}<div class="portfolio-title">{{ item.title }}</div>{% endif %}
+                    {% if item.description %}
+                    <p class="portfolio-desc">{{ item.description|truncatechars:80 }}</p>
+                    {% endif %}
+                    <a href="{{ item.media_url }}" target="_blank" rel="noopener"
+                       class="btn btn-ghost btn-sm mt-2">View ↗</a>
+                </div>
+
+                <!-- Delete -->
+                <form method="POST" action="/dashboard/portfolio/"
+                      onsubmit="return confirm('Remove this item?')"
+                      class="portfolio-delete-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="item_id" value="{{ item.pk }}">
+                    <button type="submit" class="btn-icon-delete" title="Remove">✕</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🖼️</div>
+            <h3>No portfolio items yet</h3>
+            <p>Add images, videos, or audio clips to showcase your work to potential clients.</p>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+
+<style>
+.form-card { background:var(--card-bg); border:1px solid var(--border); border-radius:20px; padding:1.5rem; }
+.form-row { display:flex; gap:1rem; flex-wrap:wrap; }
+.form-row .form-group { flex:1; min-width:180px; }
+.form-group { display:flex; flex-direction:column; gap:.4rem; margin-bottom:.75rem; }
+.form-label { font-size:.82rem; font-weight:600; color:var(--text-muted); }
+.form-input { width:100%; padding:.65rem 1rem; border:1.5px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font-size:.9rem; transition:border-color .2s; box-sizing:border-box; }
+.form-input:focus { outline:none; border-color:var(--blue-500,#3b82f6); }
+.portfolio-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1.25rem; }
+.portfolio-item { background:var(--card-bg); border:1px solid var(--border); border-radius:16px; overflow:hidden; position:relative; transition:transform .2s,box-shadow .2s; }
+.portfolio-item:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.12); }
+.portfolio-featured { border-color:var(--blue-500,#3b82f6); }
+.featured-badge { position:absolute; top:.5rem; left:.5rem; background:var(--blue-500,#3b82f6); color:#fff; font-size:.7rem; font-weight:700; padding:.2rem .5rem; border-radius:999px; z-index:1; }
+.portfolio-thumb { width:100%; height:160px; object-fit:cover; display:block; }
+.portfolio-placeholder { height:160px; display:flex; align-items:center; justify-content:center; font-size:3rem; background:var(--bg); }
+.portfolio-info { padding:1rem; }
+.portfolio-type-badge { display:inline-block; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:var(--bg); border:1px solid var(--border); border-radius:999px; padding:.15rem .5rem; margin-bottom:.4rem; }
+.portfolio-title { font-size:.9rem; font-weight:700; color:var(--text); margin-bottom:.25rem; }
+.portfolio-desc { font-size:.8rem; color:var(--text-muted); line-height:1.4; }
+.portfolio-delete-form { position:absolute; top:.5rem; right:.5rem; }
+.btn-icon-delete { background:rgba(239,68,68,.15); border:none; color:#ef4444; border-radius:999px; width:28px; height:28px; cursor:pointer; font-size:.85rem; display:flex; align-items:center; justify-content:center; transition:background .2s; }
+.btn-icon-delete:hover { background:rgba(239,68,68,.3); }
+.dash-top-row { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; }
+</style>
+{% endblock %}

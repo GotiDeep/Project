@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Panel — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <h1 class="page-title">🛡️ Admin Panel</h1>
+    <p class="page-sub">Manage the LocalGems platform</p>
+
+    <!-- Stats -->
+    <div class="dashboard-grid mt-8">
+        <div class="dashboard-card" style="border-left:3px solid #f59e0b">
+            <div class="card-stat-num" style="color:#f59e0b">{{ pending_spotlights }}</div>
+            <div class="card-stat-label">Spotlight Requests Pending</div>
+            <a href="/admin-panel/spotlight/" class="btn btn-ghost btn-sm mt-4">Review →</a>
+        </div>
+        <div class="dashboard-card" style="border-left:3px solid var(--blue-500)">
+            <div class="card-stat-num">{{ pending_categories }}</div>
+            <div class="card-stat-label">Category Requests Pending</div>
+            <a href="/admin-panel/categories/" class="btn btn-ghost btn-sm mt-4">Review →</a>
+        </div>
+        <div class="dashboard-card" style="border-left:3px solid #ef4444">
+            <div class="card-stat-num" style="color:#ef4444">{{ pending_reports }}</div>
+            <div class="card-stat-label">Reports Pending</div>
+            <a href="/admin-panel/reports/" class="btn btn-ghost btn-sm mt-4">Review →</a>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-stat-num">{{ total_users }}</div>
+            <div class="card-stat-label">Total Users</div>
+            <a href="/admin-panel/users/" class="btn btn-ghost btn-sm mt-4">Manage →</a>
+        </div>
+    </div>
+
+    <!-- Recent audit log -->
+    <section class="mt-8">
+        <h2 class="section-heading">Recent Activity Log</h2>
+        <div class="bookings-table-wrap">
+            <table class="bookings-table">
+                <thead>
+                    <tr>
+                        <th>Admin</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Description</th>
+                        <th>IP</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr>
+                        <td>{{ log.admin.name }}</td>
+                        <td><span class="skill-chip">{{ log.action_type }}</span></td>
+                        <td>{{ log.target_type }} #{{ log.target_id }}</td>
+                        <td style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                            {{ log.description }}
+                        </td>
+                        <td style="font-size:0.75rem;color:var(--text-muted)">{{ log.ip_address|default:"—" }}</td>
+                        <td style="font-size:0.78rem;color:var(--text-muted)">{{ log.created_at|date:"M j, g:i a" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-muted text-center">No activity yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

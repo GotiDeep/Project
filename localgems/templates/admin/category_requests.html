@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Category Requests — Admin{% endblock %}
+{% block content %}
+<div class="page-container">
+    <div class="section-row">
+        <h1 class="page-title">🗂️ Category Requests</h1>
+        <a href="/admin-panel/" class="btn btn-ghost btn-sm">← Back</a>
+    </div>
+
+    <div class="bookings-table-wrap mt-8">
+        <table class="bookings-table">
+            <thead>
+                <tr>
+                    <th>Requested By</th>
+                    <th>Category Name</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests %}
+                <tr>
+                    <td>{{ req.requested_by.name }}</td>
+                    <td><strong>{{ req.category_name }}</strong></td>
+                    <td style="max-width:200px;font-size:0.85rem;color:var(--text-secondary)">
+                        {{ req.description|default:"—"|truncatechars:80 }}
+                    </td>
+                    <td style="font-size:0.8rem;color:var(--text-muted)">
+                        {{ req.created_at|date:"M j, Y" }}
+                    </td>
+                    <td>
+                        <span class="status-pill status-{{ req.status|lower }}">{{ req.status }}</span>
+                    </td>
+                    <td>
+                        {% if req.status == 'Pending' %}
+                        <form method="POST" action="/admin-panel/categories/{{ req.pk }}/approve/"
+                              style="display:inline">
+                            {% csrf_token %}
+                            <button class="btn btn-primary btn-sm">Approve</button>
+                        </form>
+                        <form method="POST" action="/admin-panel/categories/{{ req.pk }}/reject/"
+                              style="display:inline">
+                            {% csrf_token %}
+                            <button class="btn btn-ghost btn-sm">Reject</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted" style="font-size:0.8rem">Done</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted text-center" style="padding:32px">
+                    No category requests yet.
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

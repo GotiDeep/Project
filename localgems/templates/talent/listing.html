@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Talent — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="talent-page-header">
+        <h1 class="page-title">Find Local Talent</h1>
+        <p class="page-sub">{{ total_count }} talentors available near you</p>
+    </div>
+
+    <!-- ── FILTER BAR ──────────────────────────────────────────────────────── -->
+    <div class="filter-bar">
+        <div class="category-chips">
+            <button class="chip {% if not active_category %}chip-active{% endif %}"
+                    data-category-filter="all">All</button>
+            {% for cat in categories %}
+            <button class="chip {% if active_category == cat.pk|stringformat:'s' %}chip-active{% endif %}"
+                    data-category-filter="{{ cat.pk }}">
+                {{ cat.icon_url|default:"🎭" }} {{ cat.category_name }}
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="filter-controls">
+            <form method="GET" action="/talent/" class="filter-form">
+                {% if active_category %}
+                <input type="hidden" name="category" value="{{ active_category }}">
+                {% endif %}
+
+                <select name="expertise" class="filter-select">
+                    <option value="">Any Level</option>
+                    <option value="Beginner"     {% if request.GET.expertise == 'Beginner'     %}selected{% endif %}>Beginner</option>
+                    <option value="Intermediate" {% if request.GET.expertise == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+                    <option value="Advanced"     {% if request.GET.expertise == 'Advanced'     %}selected{% endif %}>Advanced</option>
+                    <option value="Expert"       {% if request.GET.expertise == 'Expert'       %}selected{% endif %}>Expert</option>
+                </select>
+
+                <select name="sort" class="filter-select">
+                    <option value="rating"   {% if request.GET.sort == 'rating'   %}selected{% endif %}>Top Rated</option>
+                    <option value="bookings" {% if request.GET.sort == 'bookings' %}selected{% endif %}>Most Booked</option>
+                    <option value="rate_low" {% if request.GET.sort == 'rate_low' %}selected{% endif %}>Price: Low→High</option>
+                    <option value="newest"   {% if request.GET.sort == 'newest'   %}selected{% endif %}>Newest</option>
+                </select>
+
+                <input type="text" name="q" value="{{ request.GET.q }}"
+                       placeholder="Search by name or city…" class="filter-search">
+
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── TALENT GRID — 5 cards per row ──────────────────────────────────── -->
+    {% if talents %}
+    <div class="talent-grid">
+        {% for talent in talents %}
+        <a href="/talent/{{ talent.pk }}/" class="talent-card">
+
+            {% if talent.is_spotlight %}
+            <span class="talent-spotlight-badge">⭐ Spotlight</span>
+            {% endif %}
+
+            <img src="{{ talent.user.avatar_url }}"
+                 alt="{{ talent.user.name }}"
+                 class="talent-card-avatar">
+
+            <div class="talent-card-name">{{ talent.user.name }}</div>
+
+            <div class="talent-card-city">
+                📍 {{ talent.user.city|default:"—" }}
+            </div>
+
+            <div class="talent-card-skills">
+                {% for skill in talent.skills.all|slice:":2" %}
+                <span class="skill-chip">{{ skill.category.category_name }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="talent-card-rating">
+                <span class="stars">★</span>
+                <span>{{ talent.avg_rating|floatformat:1 }}</span>
+                <span class="text-muted">({{ talent.total_bookings }})</span>
+            </div>
+
+            {% if talent.hourly_rate %}
+            <div class="talent-card-rate">₹{{ talent.hourly_rate }}/hr</div>
+            {% endif %}
+
+            <span class="btn btn-outline btn-sm talent-view-btn">View Profile</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if talents.has_other_pages %}
+    <div class="pagination">
+        {% if talents.has_previous %}
+        <a href="?{% url_replace request 'page' talents.previous_page_number %}"
+           class="btn btn-ghost btn-sm">← Previous</a>
+        {% endif %}
+
+        <span class="page-info">
+            Page {{ talents.number }} of {{ talents.paginator.num_pages }}
+        </span>
+
+        {% if talents.has_next %}
+        <a href="?{% url_replace request 'page' talents.next_page_number %}"
+           class="btn btn-ghost btn-sm">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>No talentors found</h3>
+        <p>Try adjusting your filters or search term.</p>
+        <a href="/talent/" class="btn btn-outline mt-4">Clear Filters</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

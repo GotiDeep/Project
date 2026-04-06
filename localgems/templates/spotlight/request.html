@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Request Spotlight — LocalGems{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width:640px">
+
+    <h1 class="page-title">⭐ Request Spotlight</h1>
+    <p class="page-sub">Get featured on the homepage this week and attract more clients.</p>
+
+    <div class="spotlight-info-card">
+        <div class="spot-info-row">
+            <span class="spot-info-icon">💰</span>
+            <div>
+                <strong>Fixed Fee: ₹{{ fee }}</strong>
+                <p>One-time payment per week slot</p>
+            </div>
+        </div>
+        <div class="spot-info-row">
+            <span class="spot-info-icon">📅</span>
+            <div>
+                <strong>Slots Available This Week: {{ slots_left }} / 6</strong>
+                <p>First come, first served after admin approval</p>
+            </div>
+        </div>
+        <div class="spot-info-row">
+            <span class="spot-info-icon">✅</span>
+            <div>
+                <strong>How it works</strong>
+                <ol style="margin-top:6px;padding-left:18px;color:var(--text-secondary);font-size:0.875rem;line-height:1.8">
+                    <li>Submit your request below</li>
+                    <li>Admin verifies your profile (usually within 24 hrs)</li>
+                    <li>You receive an email notification on approval</li>
+                    <li>Complete payment of ₹{{ fee }} to go live</li>
+                    <li>Your card appears on the homepage for the full week</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    {% if slots_left == 0 %}
+    <div class="alert alert-warning">
+        All 6 slots for this week are taken. Submit a request and you'll be first in line for next week.
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/spotlight/request/" class="auth-form mt-8"
+          style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:32px;">
+        {% csrf_token %}
+        <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:20px;">
+            Your profile will be reviewed by our admin team before going live.
+            Make sure your bio, skills and availability are up to date.
+        </p>
+        <button type="submit" class="btn btn-primary btn-full">
+            Submit Spotlight Request
+        </button>
+        <a href="/dashboard/" class="btn btn-ghost btn-full mt-4">Cancel</a>
+    </form>
+
+</div>
+{% endblock %}
